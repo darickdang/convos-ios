@@ -305,32 +305,27 @@ public actor InboxStateMachine: InboxStateManagerProtocol {
         // Set custom XMTP host if provided
         Log.info("XMTP Configuration:")
 
-        // @lourou: Enable XMTP v4 d14n when ready
-        // if let gatewayUrl = environment.gatewayUrl {
-        //     // XMTP d14n - using gateway
-        //     Log.info("   Mode = XMTP d14n")
-        //     Log.info("   GATEWAY_URL = \(gatewayUrl)")
-        //     // Clear any previous custom address when using gateway
-        //     if XMTPEnvironment.customLocalAddress != nil {
-        //         Log.info("   Clearing previous customLocalAddress for gateway mode")
-        //         XMTPEnvironment.customLocalAddress = nil
-        //     }
-        // }
-
-        // XMTP v3
-        Log.debug("   Mode = XMTP v3")
-        Log.debug("   XMTP_CUSTOM_HOST = \(environment.xmtpEndpoint ?? "nil")")
-        Log.debug("   customLocalAddress = \(environment.customLocalAddress ?? "nil")")
-        Log.debug("   xmtpEnv = \(environment.xmtpEnv)")
-        Log.debug("   isSecure = \(environment.isSecure)")
-
-        // Log the actual XMTPEnvironment.customLocalAddress after setting
-        if let customHost = environment.customLocalAddress {
-            Log.debug("Setting XMTPEnvironment.customLocalAddress = \(customHost)")
-            XMTPEnvironment.customLocalAddress = customHost
-            Log.debug("Actual XMTPEnvironment.customLocalAddress = \(XMTPEnvironment.customLocalAddress ?? "nil")")
+        if let gatewayUrl = environment.gatewayUrl {
+            Log.info("   Mode = XMTP d14n")
+            Log.info("   GATEWAY_URL = \(gatewayUrl)")
+            if XMTPEnvironment.customLocalAddress != nil {
+                Log.info("   Clearing previous customLocalAddress for gateway mode")
+                XMTPEnvironment.customLocalAddress = nil
+            }
         } else {
-            Log.debug("Using default XMTP endpoints")
+            Log.debug("   Mode = XMTP v3")
+            Log.debug("   XMTP_CUSTOM_HOST = \(environment.xmtpEndpoint ?? "nil")")
+            Log.debug("   customLocalAddress = \(environment.customLocalAddress ?? "nil")")
+            Log.debug("   xmtpEnv = \(environment.xmtpEnv)")
+            Log.debug("   isSecure = \(environment.isSecure)")
+
+            if let customHost = environment.customLocalAddress {
+                Log.debug("Setting XMTPEnvironment.customLocalAddress = \(customHost)")
+                XMTPEnvironment.customLocalAddress = customHost
+                Log.debug("Actual XMTPEnvironment.customLocalAddress = \(XMTPEnvironment.customLocalAddress ?? "nil")")
+            } else {
+                Log.debug("Using default XMTP endpoints")
+            }
         }
     }
 
@@ -1075,25 +1070,23 @@ public actor InboxStateMachine: InboxStateManagerProtocol {
     // MARK: - Helpers
 
     private func clientOptions(keys: any XMTPClientKeys) -> ClientOptions {
-        // @lourou: Enable XMTP v4 d14n when ready
-        // When gatewayUrl is provided, we're using d14n
-        // The gateway handles env/isSecure automatically, so we don't set them
-        // if let gatewayUrl = environment.gatewayUrl, !gatewayUrl.isEmpty {
-        //     // d14n mode: gateway handles network selection
-        //     Log.info("Using XMTP d14n - Gateway: \(gatewayUrl)")
-        //     apiOptions = .init(
-        //         appVersion: "convos/\(Bundle.appVersion)",
-        //         gatewayUrl: gatewayUrl
-        //     )
-        // }
-
-        // Direct XMTP v3 connection: we specify env and isSecure
-        Log.debug("Using direct XMTP connection with env: \(environment.xmtpEnv)")
-        let apiOptions: ClientOptions.Api = .init(
-            env: environment.xmtpEnv,
-            isSecure: environment.isSecure,
-            appVersion: "convos/\(Bundle.appVersion)"
-        )
+        let apiOptions: ClientOptions.Api
+        if let gatewayUrl = environment.gatewayUrl, !gatewayUrl.isEmpty {
+            Log.info("Using XMTP d14n - Gateway: \(gatewayUrl)")
+            apiOptions = .init(
+                env: environment.xmtpEnv,
+                isSecure: environment.isSecure,
+                appVersion: "convos/\(Bundle.appVersion)",
+                gatewayHost: gatewayUrl
+            )
+        } else {
+            Log.debug("Using direct XMTP connection with env: \(environment.xmtpEnv)")
+            apiOptions = .init(
+                env: environment.xmtpEnv,
+                isSecure: environment.isSecure,
+                appVersion: "convos/\(Bundle.appVersion)"
+            )
+        }
 
         return ClientOptions(
             api: apiOptions,

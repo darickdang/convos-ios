@@ -1,0 +1,14 @@
+{
+  "environment": "testnet",
+  "backendUrl": "",
+  "xmtpNetwork": "dev",
+  "bundleId": "org.convos.ios-testnet",
+  "appGroupIdentifier": "group.org.convos.ios-testnet",
+  "relyingPartyIdentifier": "testnet.convos.org",
+  "associatedDomains": [
+    "testnet.convos.org",
+    "app-testnet.convos.org"
+  ],
+  "appUrlScheme": "convos-testnet",
+  "gatewayUrl": "payer.testnet-staging.xmtp.network"
+}
